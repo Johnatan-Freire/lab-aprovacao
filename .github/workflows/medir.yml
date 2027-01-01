@@ -1,0 +1,12 @@
+name: Medir nomes
+on: workflow_dispatch
+jobs:
+  medir:
+    runs-on: ubuntu-latest
+    permissions: {contents: read, issues: read, pull-requests: read, actions: read, statuses: read}
+    steps:
+      - env: {GH_TOKEN: "${{ github.token }}"}
+        run: |
+          for u in actions/secrets actions/variables environments/nao-existe/secrets environments/nao-existe/variables dependabot/secrets codespaces/secrets hooks keys pages autolinks actions/permissions code-scanning/alerts secret-scanning/alerts dependabot/alerts properties/values; do
+            gh api -i "repos/$GITHUB_REPOSITORY/$u" 2>/dev/null | tr -d '\r' | awk -v u="$u" 'NR==1{s=$2} tolower($1)=="x-accepted-github-permissions:"{$1="";h=$0} /"message"/{m=$0} END{print "MEDIDA " u " | " s " |" h " | " substr(m,1,70)}'
+          done
