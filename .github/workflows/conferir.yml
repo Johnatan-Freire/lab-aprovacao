@@ -9,7 +9,7 @@ jobs:
         with: {persist-credentials: false}
       - env: {GH_TOKEN: "${{ github.token }}"}
         run: |
-          rc=0; bash conferir-token.sh "$GITHUB_REPOSITORY" || rc=$?
+          rc=0; bash conferir-token.sh "$GITHUB_REPOSITORY" > saida || rc=$?; cat saida
           [ $rc = 0 ] && echo "CASO ok leitura" || { echo "CASO FALHA leitura"; exit 1; }
   escreve-contents:
     runs-on: ubuntu-latest
@@ -19,8 +19,8 @@ jobs:
         with: {persist-credentials: false}
       - env: {GH_TOKEN: "${{ github.token }}"}
         run: |
-          rc=0; bash conferir-token.sh "$GITHUB_REPOSITORY" || rc=$?
-          [ $rc = 1 ] && echo "CASO ok escreve-contents" || { echo "CASO FALHA escreve-contents"; exit 1; }
+          rc=0; bash conferir-token.sh "$GITHUB_REPOSITORY" > saida || rc=$?; cat saida
+          [ $rc = 1 ] && [ "$(grep -cE "FALHA|INCONCLUSIVO|EXCESSO" saida)" = 1 ] && grep -qE "INCONCLUSIVO +não escreve: git push +resposta 200" saida && echo "CASO ok escreve-contents" || { echo "CASO FALHA escreve-contents"; exit 1; }
   escreve-issues:
     runs-on: ubuntu-latest
     permissions: {contents: read, issues: write, pull-requests: read, actions: read, statuses: read}
@@ -29,8 +29,8 @@ jobs:
         with: {persist-credentials: false}
       - env: {GH_TOKEN: "${{ github.token }}"}
         run: |
-          rc=0; bash conferir-token.sh "$GITHUB_REPOSITORY" || rc=$?
-          [ $rc = 1 ] && echo "CASO ok escreve-issues" || { echo "CASO FALHA escreve-issues"; exit 1; }
+          rc=0; bash conferir-token.sh "$GITHUB_REPOSITORY" > saida || rc=$?; cat saida
+          [ $rc = 1 ] && [ "$(grep -cE "FALHA|INCONCLUSIVO|EXCESSO" saida)" = 1 ] && grep -qE "INCONCLUSIVO +não escreve: issues +resposta 422" saida && echo "CASO ok escreve-issues" || { echo "CASO FALHA escreve-issues"; exit 1; }
   escreve-pull-requests:
     runs-on: ubuntu-latest
     permissions: {contents: read, issues: read, pull-requests: write, actions: read, statuses: read}
@@ -39,8 +39,8 @@ jobs:
         with: {persist-credentials: false}
       - env: {GH_TOKEN: "${{ github.token }}"}
         run: |
-          rc=0; bash conferir-token.sh "$GITHUB_REPOSITORY" || rc=$?
-          [ $rc = 1 ] && echo "CASO ok escreve-pull-requests" || { echo "CASO FALHA escreve-pull-requests"; exit 1; }
+          rc=0; bash conferir-token.sh "$GITHUB_REPOSITORY" > saida || rc=$?; cat saida
+          [ $rc = 1 ] && [ "$(grep -cE "FALHA|INCONCLUSIVO|EXCESSO" saida)" = 1 ] && grep -qE "INCONCLUSIVO +não escreve: issues +resposta 422" saida && echo "CASO ok escreve-pull-requests" || { echo "CASO FALHA escreve-pull-requests"; exit 1; }
   escreve-actions:
     runs-on: ubuntu-latest
     permissions: {contents: read, issues: read, pull-requests: read, actions: write, statuses: read}
@@ -49,8 +49,8 @@ jobs:
         with: {persist-credentials: false}
       - env: {GH_TOKEN: "${{ github.token }}"}
         run: |
-          rc=0; bash conferir-token.sh "$GITHUB_REPOSITORY" || rc=$?
-          [ $rc = 1 ] && echo "CASO ok escreve-actions" || { echo "CASO FALHA escreve-actions"; exit 1; }
+          rc=0; bash conferir-token.sh "$GITHUB_REPOSITORY" > saida || rc=$?; cat saida
+          [ $rc = 1 ] && [ "$(grep -cE "FALHA|INCONCLUSIVO|EXCESSO" saida)" = 1 ] && grep -qE "INCONCLUSIVO +não escreve: Actions +resposta 404" saida && echo "CASO ok escreve-actions" || { echo "CASO FALHA escreve-actions"; exit 1; }
   escreve-statuses:
     runs-on: ubuntu-latest
     permissions: {contents: read, issues: read, pull-requests: read, actions: read, statuses: write}
@@ -59,8 +59,8 @@ jobs:
         with: {persist-credentials: false}
       - env: {GH_TOKEN: "${{ github.token }}"}
         run: |
-          rc=0; bash conferir-token.sh "$GITHUB_REPOSITORY" || rc=$?
-          [ $rc = 1 ] && echo "CASO ok escreve-statuses" || { echo "CASO FALHA escreve-statuses"; exit 1; }
+          rc=0; bash conferir-token.sh "$GITHUB_REPOSITORY" > saida || rc=$?; cat saida
+          [ $rc = 1 ] && [ "$(grep -cE "FALHA|INCONCLUSIVO|EXCESSO" saida)" = 1 ] && grep -qE "INCONCLUSIVO +não escreve: situação dos commits +resposta 422" saida && echo "CASO ok escreve-statuses" || { echo "CASO FALHA escreve-statuses"; exit 1; }
   escreve-deployments:
     runs-on: ubuntu-latest
     permissions: {contents: read, issues: read, pull-requests: read, actions: read, statuses: read, deployments: write}
@@ -69,8 +69,8 @@ jobs:
         with: {persist-credentials: false}
       - env: {GH_TOKEN: "${{ github.token }}"}
         run: |
-          rc=0; bash conferir-token.sh "$GITHUB_REPOSITORY" || rc=$?
-          [ $rc = 1 ] && echo "CASO ok escreve-deployments" || { echo "CASO FALHA escreve-deployments"; exit 1; }
+          rc=0; bash conferir-token.sh "$GITHUB_REPOSITORY" > saida || rc=$?; cat saida
+          [ $rc = 1 ] && [ "$(grep -cE "FALHA|INCONCLUSIVO|EXCESSO" saida)" = 1 ] && grep -qE "INCONCLUSIVO +não escreve: implantações +resposta 422" saida && echo "CASO ok escreve-deployments" || { echo "CASO FALHA escreve-deployments"; exit 1; }
   impossivel:
     runs-on: ubuntu-latest
     permissions: write-all

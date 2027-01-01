@@ -22,7 +22,7 @@ readonly Z=0000000000000000000000000000000000000000; ruim=0; AMB=0
 diz() { printf '  %-13s %-26s %s\n' "$1" "$2" "${3:-}"; [ "$1" = ok ] || [ "$1" = aviso ] || ruim=1; }
 pede() { # método, endereço, corpo → S (situação), H (permissão exigida), M (motivo). Sem resposta completa, S fica vazio
   local a=(--hostname github.com -i -X "$1" "$2" -H "Accept: application/vnd.github+json") l; S=""; H=""; M=""; [ -z "$3" ] || a+=(--input -)
-  l="$(printf '%s' "$3" | timeout 30 gh api "${a[@]}" 2>/dev/null | tr -d '\r\0'; [ "${PIPESTATUS[1]}" -lt 2 ] && echo FIM)"; [ "${l##*$'\n'}" = FIM ] || return 0
+  l="$(printf '%s' "$3" | timeout 30 gh api "${a[@]}" 2>/dev/null | tr -d '\r\0'; [ "${PIPESTATUS[1]}" -lt 2 ] && printf '\nFIM')"      # a resposta do GitHub não termina com quebra de linha; [ "${l##*$'\n'}" = FIM ] || return 0
   S="$(awk 'NR==1 && $1 ~ /^HTTP/ {print $2}' <<<"$l")"; H="$(sed -n '1,/^$/p' <<<"$l" | grep -i '^x-accepted-github-permissions:' | cut -d: -f2-)"; M="$(sed '1,/^$/d' <<<"$l" | grep -o '"message": *"[^"]*"' | head -1 | cut -d'"' -f4)"; }
 le() { pede GET "$2" ""; [ "$S" = 200 ] && diz ok "lê $1" || diz FALHA "lê $1" "resposta ${S:-vazia}: $M"; }
 negado() { [ "$S" = 403 ] && [[ "$M" =~ ^Resource\ not\ accessible\ by\ (personal\ access\ token|integration)$ ]] && [[ " ${H//[,;]/ } " == *" $1 "* ]]; }      # $1 = permissão=nível, exato
