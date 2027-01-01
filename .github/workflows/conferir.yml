@@ -1,0 +1,83 @@
+name: Conferência do token
+on: workflow_dispatch
+jobs:
+  leitura:
+    runs-on: ubuntu-latest
+    permissions: {contents: read, issues: read, pull-requests: read, actions: read, statuses: read}
+    steps:
+      - uses: actions/checkout@v7
+        with: {persist-credentials: false}
+      - env: {GH_TOKEN: "${{ github.token }}"}
+        run: |
+          rc=0; bash conferir-token.sh "$GITHUB_REPOSITORY" || rc=$?
+          [ $rc = 0 ] && echo "CASO ok leitura" || { echo "CASO FALHA leitura"; exit 1; }
+  escreve-contents:
+    runs-on: ubuntu-latest
+    permissions: {contents: write, issues: read, pull-requests: read, actions: read, statuses: read}
+    steps:
+      - uses: actions/checkout@v7
+        with: {persist-credentials: false}
+      - env: {GH_TOKEN: "${{ github.token }}"}
+        run: |
+          rc=0; bash conferir-token.sh "$GITHUB_REPOSITORY" || rc=$?
+          [ $rc = 1 ] && echo "CASO ok escreve-contents" || { echo "CASO FALHA escreve-contents"; exit 1; }
+  escreve-issues:
+    runs-on: ubuntu-latest
+    permissions: {contents: read, issues: write, pull-requests: read, actions: read, statuses: read}
+    steps:
+      - uses: actions/checkout@v7
+        with: {persist-credentials: false}
+      - env: {GH_TOKEN: "${{ github.token }}"}
+        run: |
+          rc=0; bash conferir-token.sh "$GITHUB_REPOSITORY" || rc=$?
+          [ $rc = 1 ] && echo "CASO ok escreve-issues" || { echo "CASO FALHA escreve-issues"; exit 1; }
+  escreve-pull-requests:
+    runs-on: ubuntu-latest
+    permissions: {contents: read, issues: read, pull-requests: write, actions: read, statuses: read}
+    steps:
+      - uses: actions/checkout@v7
+        with: {persist-credentials: false}
+      - env: {GH_TOKEN: "${{ github.token }}"}
+        run: |
+          rc=0; bash conferir-token.sh "$GITHUB_REPOSITORY" || rc=$?
+          [ $rc = 1 ] && echo "CASO ok escreve-pull-requests" || { echo "CASO FALHA escreve-pull-requests"; exit 1; }
+  escreve-actions:
+    runs-on: ubuntu-latest
+    permissions: {contents: read, issues: read, pull-requests: read, actions: write, statuses: read}
+    steps:
+      - uses: actions/checkout@v7
+        with: {persist-credentials: false}
+      - env: {GH_TOKEN: "${{ github.token }}"}
+        run: |
+          rc=0; bash conferir-token.sh "$GITHUB_REPOSITORY" || rc=$?
+          [ $rc = 1 ] && echo "CASO ok escreve-actions" || { echo "CASO FALHA escreve-actions"; exit 1; }
+  escreve-statuses:
+    runs-on: ubuntu-latest
+    permissions: {contents: read, issues: read, pull-requests: read, actions: read, statuses: write}
+    steps:
+      - uses: actions/checkout@v7
+        with: {persist-credentials: false}
+      - env: {GH_TOKEN: "${{ github.token }}"}
+        run: |
+          rc=0; bash conferir-token.sh "$GITHUB_REPOSITORY" || rc=$?
+          [ $rc = 1 ] && echo "CASO ok escreve-statuses" || { echo "CASO FALHA escreve-statuses"; exit 1; }
+  escreve-deployments:
+    runs-on: ubuntu-latest
+    permissions: {contents: read, issues: read, pull-requests: read, actions: read, statuses: read, deployments: write}
+    steps:
+      - uses: actions/checkout@v7
+        with: {persist-credentials: false}
+      - env: {GH_TOKEN: "${{ github.token }}"}
+        run: |
+          rc=0; bash conferir-token.sh "$GITHUB_REPOSITORY" || rc=$?
+          [ $rc = 1 ] && echo "CASO ok escreve-deployments" || { echo "CASO FALHA escreve-deployments"; exit 1; }
+  sem-actions:
+    runs-on: ubuntu-latest
+    permissions: {contents: read, issues: read, pull-requests: read, statuses: read}
+    steps:
+      - uses: actions/checkout@v7
+        with: {persist-credentials: false}
+      - env: {GH_TOKEN: "${{ github.token }}"}
+        run: |
+          rc=0; bash conferir-token.sh "$GITHUB_REPOSITORY" || rc=$?
+          [ $rc = 1 ] && echo "CASO ok sem-actions" || { echo "CASO FALHA sem-actions"; exit 1; }
