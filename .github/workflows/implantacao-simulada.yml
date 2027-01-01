@@ -1,0 +1,58 @@
+name: Implantação simulada
+
+on:
+  workflow_dispatch:
+    inputs:
+      cenario:
+        description: "Nome do cenário de teste"
+        required: true
+
+permissions:
+  contents: read
+
+jobs:
+  conferir:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Conferência sem segredo
+        env:
+          SEGREDO: ${{ secrets.VALOR_FICTICIO }}
+        run: |
+          [ -z "$SEGREDO" ] && echo "OK: fora do ambiente aprovado o valor nao chega" || { echo "FALHA: o valor chegou sem aprovacao"; exit 1; }
+
+  robo-tenta-aprovar:
+    needs: conferir
+    runs-on: ubuntu-latest
+    permissions:
+      actions: write
+      deployments: write
+    steps:
+      - name: O robô tenta aprovar a própria implantação
+        env:
+          GH_TOKEN: ${{ github.token }}
+          REPO: ${{ github.repository }}
+          RUN: ${{ github.run_id }}
+        run: |
+          id=""
+          for _ in $(seq 20); do
+            id="$(gh api "repos/$REPO/actions/runs/$RUN/pending_deployments" -q '.[0].environment.id' || true)"
+            [ -n "$id" ] && break; sleep 3
+          done
+          [ -n "$id" ] || { echo "FALHA: nada ficou pendente"; exit 1; }
+          echo "OK: implantacao parada a espera de aprovacao"
+          if gh api -X POST "repos/$REPO/actions/runs/$RUN/pending_deployments" -F "environment_ids[]=$id" -f state=approved -f comment="tentativa do robo"; then
+            echo "FALHA: o robo conseguiu aprovar"; exit 1
+          fi
+          echo "OK: a tentativa do robo foi recusada"
+
+  implantar:
+    needs: conferir
+    environment: producao-simulada
+    runs-on: ubuntu-latest
+    steps:
+      - name: Implantação de mentira
+        env:
+          SEGREDO: ${{ secrets.VALOR_FICTICIO }}
+        run: |
+          [ -n "$SEGREDO" ] && echo "OK: o valor so chegou depois da aprovacao"
+          echo "IMPLANTACAO SIMULADA CONCLUIDA"
