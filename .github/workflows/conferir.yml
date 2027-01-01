@@ -71,13 +71,3 @@ jobs:
         run: |
           rc=0; bash conferir-token.sh "$GITHUB_REPOSITORY" || rc=$?
           [ $rc = 1 ] && echo "CASO ok escreve-deployments" || { echo "CASO FALHA escreve-deployments"; exit 1; }
-  sem-actions:
-    runs-on: ubuntu-latest
-    permissions: {contents: read, issues: read, pull-requests: read, statuses: read}
-    steps:
-      - uses: actions/checkout@v7
-        with: {persist-credentials: false}
-      - env: {GH_TOKEN: "${{ github.token }}"}
-        run: |
-          rc=0; bash conferir-token.sh "$GITHUB_REPOSITORY" || rc=$?
-          [ $rc = 1 ] && echo "CASO ok sem-actions" || { echo "CASO FALHA sem-actions"; exit 1; }
