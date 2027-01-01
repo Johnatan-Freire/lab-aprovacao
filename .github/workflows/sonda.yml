@@ -1,0 +1,15 @@
+name: Sonda de permissões
+on: workflow_dispatch
+jobs:
+  leitura:
+    runs-on: ubuntu-latest
+    permissions: {contents: read, issues: read, pull-requests: read, actions: read, statuses: read, deployments: read, checks: read}
+    steps: &passos
+      - uses: actions/checkout@v7
+        with: {persist-credentials: false}
+      - env: {TK: "${{ github.token }}", REPO: "${{ github.repository }}", PAPEL: "${{ github.job }}"}
+        run: bash sonda.sh
+  escrita:
+    runs-on: ubuntu-latest
+    permissions: {contents: write, issues: write, pull-requests: write, actions: write, statuses: write, deployments: write, checks: write}
+    steps: *passos
