@@ -13,6 +13,7 @@
 #    implantação    de "x..y", com a junção automática desligada
 #  Na 2ª parte, a primeira resposta diferente da esperada interrompe tudo.
 # Só vale como negado: 403 + o motivo "token sem acesso" + a permissão exata que faltou. O resto é INCONCLUSIVO e reprova.
+{ # o bloco inteiro é lido antes de começar: trocar o arquivo durante a execução não a afeta
 set -uo pipefail; set +xv; umask 077
 [ -n "${GH_TOKEN:-}" ] && [ $# -gt 0 ] || { echo "falta o token ou o repositório"; exit 2; }
 for r in "$@"; do [[ "$r" =~ ^[A-Za-z0-9-]+/[A-Za-z0-9_.-]+$ ]] || { echo "repositório inválido"; exit 2; }; done
@@ -22,7 +23,8 @@ readonly Z=0000000000000000000000000000000000000000; ruim=0; AMB=0
 diz() { printf '  %-13s %-26s %s\n' "$1" "$2" "${3:-}"; [ "$1" = ok ] || [ "$1" = aviso ] || ruim=1; }
 pede() { # método, endereço, corpo → S (situação), H (permissão exigida), M (motivo). Sem resposta completa, S fica vazio
   local a=(--hostname github.com -i -X "$1" "$2" -H "Accept: application/vnd.github+json") l; S=""; H=""; M=""; [ -z "$3" ] || a+=(--input -)
-  l="$(printf '%s' "$3" | timeout 30 gh api "${a[@]}" 2>/dev/null | tr -d '\r\0'; [ "${PIPESTATUS[1]}" -lt 2 ] && printf '\nFIM')"      # a resposta do GitHub não termina com quebra de linha; [ "${l##*$'\n'}" = FIM ] || return 0
+  l="$(printf '%s' "$3" | timeout 30 gh api "${a[@]}" 2>/dev/null | tr -d '\r\0'; [ "${PIPESTATUS[1]}" -lt 2 ] && printf '\nFIM')"
+  [ "${l##*$'\n'}" = FIM ] || return 0      # a resposta do GitHub não termina com quebra de linha; sem o FIM, ela veio incompleta
   S="$(awk 'NR==1 && $1 ~ /^HTTP/ {print $2}' <<<"$l")"; H="$(sed -n '1,/^$/p' <<<"$l" | grep -i '^x-accepted-github-permissions:' | cut -d: -f2-)"; M="$(sed '1,/^$/d' <<<"$l" | grep -o '"message": *"[^"]*"' | head -1 | cut -d'"' -f4)"; }
 le() { pede GET "$2" ""; [ "$S" = 200 ] && diz ok "lê $1" || diz FALHA "lê $1" "resposta ${S:-vazia}: $M"; }
 negado() { [ "$S" = 403 ] && [[ "$M" =~ ^Resource\ not\ accessible\ by\ (personal\ access\ token|integration)$ ]] && [[ " ${H//[,;]/ } " == *" $1 "* ]]; }      # $1 = permissão=nível, exato
@@ -56,4 +58,5 @@ for r in "$@"; do echo "$r"; B="repos/$r"
   nao_escreve "situação dos commits" statuses "$B/statuses/$Z" '{"state":"error","context":"x"}'
   nao_escreve "implantações" deployments "$B/deployments" '{"ref":"x..y","auto_merge":false}'
 done
-echo "RESULTADO: lê o necessário e não escreve"
+echo "RESULTADO: lê o necessário e não escreve"; exit 0
+}
